@@ -4,7 +4,6 @@ import {
   type Response,
   type NextFunction,
 } from "express";
-import { pascalToSnakeCase } from "../utils/pascal-to-snake.js";
 import { ROUTES, type RouteMetadata } from "./route.decorator.js";
 import { BaseServer } from "../server.js";
 import { ApiResponse } from "../api-response.js";
@@ -23,7 +22,7 @@ export interface Context<
 
 export const ServerController = (basePath: string | null = null) =>
   function (target: Function, context: ClassDecoratorContext) {
-    const controllerName = pascalToSnakeCase(target.name);
+    const controllerName = target.name;
     const controllerRoutes = context.metadata?.[ROUTES] as
       | RouteMetadata[]
       | undefined;
@@ -37,7 +36,7 @@ export const ServerController = (basePath: string | null = null) =>
 
       for (const route of controllerRoutes) {
         const path = basePath ? `/${basePath}/${route.path}` : `/${route.path}`;
-        defineRoute(router, path, route, instance);
+        defineRoute(router, controllerName, path, route, instance);
       }
 
       BaseServer.app.use(router);
@@ -50,6 +49,7 @@ export const ServerController = (basePath: string | null = null) =>
 
 function defineRoute(
   router: Router,
+  controllerName: string,
   path: string,
   route: RouteMetadata,
   instance: any,
@@ -91,6 +91,7 @@ function defineRoute(
 
   const routeMethod = methodMap[route.method];
   if (routeMethod) {
+    console.log(route.method, path, `${controllerName}.${route.methodName}`);
     routeMethod(path, handler);
   }
 }

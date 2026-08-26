@@ -5,7 +5,7 @@ export const ROUTES = Symbol("routes");
 export interface RouteMetadata {
   method: HttpMethod;
   path: string;
-  methodName: string | symbol;
+  methodName: string;
   methodFunction: Function;
 }
 
@@ -33,7 +33,7 @@ function Route(method: HttpMethod, path: string) {
     routes.push({
       method,
       path,
-      methodName: context.name,
+      methodName: context.name.toString(),
       methodFunction: target,
     });
 
