@@ -1,3 +1,5 @@
+import type { ZodSchema } from "zod/v3";
+
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export const ROUTES = Symbol("routes");
@@ -7,9 +9,17 @@ export interface RouteMetadata {
   path: string;
   methodName: string;
   methodFunction: Function;
+  routeConfig?: RouteConfig;
 }
 
-function Route(method: HttpMethod, path: string) {
+export type RouteConfig = {
+  paramsSchema?: ZodSchema;
+  querySchema?: ZodSchema;
+  bodySchema?: ZodSchema;
+  responseSchema?: ZodSchema;
+};
+
+function Route(method: HttpMethod, path: string, config?: RouteConfig) {
   return function <This, Args extends unknown[], Return>(
     target: (this: This, ...args: Args) => Return,
     context: ClassMethodDecoratorContext<
@@ -41,8 +51,13 @@ function Route(method: HttpMethod, path: string) {
   };
 }
 
-export const Get = (path = "/") => Route("GET", path);
-export const Post = (path = "/") => Route("POST", path);
-export const Put = (path = "/") => Route("PUT", path);
-export const Patch = (path = "/") => Route("PATCH", path);
-export const Delete = (path = "/") => Route("DELETE", path);
+export const Get = (path: string, config?: RouteConfig) =>
+  Route("GET", path, config);
+export const Post = (path: string, config?: RouteConfig) =>
+  Route("POST", path, config);
+export const Put = (path: string, config?: RouteConfig) =>
+  Route("PUT", path, config);
+export const Patch = (path: string, config?: RouteConfig) =>
+  Route("PATCH", path, config);
+export const Delete = (path: string, config?: RouteConfig) =>
+  Route("DELETE", path, config);

@@ -16,9 +16,9 @@ const server = new Server();
 @ServerController("test")
 class Testandooo {
   @Get("test/:id")
-  findOne(ctx: Context<{ id: string }>) {
-    console.log("findOne", ctx);
-    return ApiResponse.success("Item found", { id: ctx.params.id });
+  findOne({ params }: Context<{ id: string }>) {
+    console.log("findOne", params);
+    return ApiResponse.success("Item found", { id: params.id });
   }
 
   @Get("test")

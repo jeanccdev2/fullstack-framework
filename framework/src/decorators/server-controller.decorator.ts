@@ -20,7 +20,7 @@ export interface Context<
   body: B;
 }
 
-export const ServerController = (basePath: string | null = null) =>
+export const ServerController = (basePath: string | null) =>
   function (target: Function, context: ClassDecoratorContext) {
     const controllerName = target.name;
     const controllerRoutes = context.metadata?.[ROUTES] as
@@ -56,22 +56,34 @@ function defineRoute(
 ) {
   const handler = async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const params = route.routeConfig?.paramsSchema
+        ? route.routeConfig.paramsSchema.parse(req.params)
+        : {};
+      const query = route.routeConfig?.querySchema
+        ? route.routeConfig.querySchema.parse(req.query)
+        : {};
+      const body = route.routeConfig?.bodySchema
+        ? route.routeConfig.bodySchema.parse(req.body)
+        : {};
+
       const ctx: Context = {
         req,
         res,
-        params: req.params as any,
-        query: req.query as any,
-        body: req.body,
+        params,
+        query,
+        body,
       };
 
       const result = await route.methodFunction.call(instance, ctx);
 
-      if (!res.headersSent) {
-        if (result instanceof ApiResponse) {
-          res.status(result.status).json(result);
-        } else if (result !== undefined) {
-          res.json(result);
-        }
+      const response = route.routeConfig?.responseSchema
+        ? route.routeConfig.responseSchema.parse(result)
+        : result;
+
+      if (response instanceof ApiResponse) {
+        res.status(response.status).json(response);
+      } else if (response !== undefined) {
+        res.json(response);
       }
     } catch (error) {
       next(error);
